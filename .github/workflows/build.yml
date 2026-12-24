@@ -2,7 +2,6 @@ name: build
 
 on:
   push:
-  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -14,12 +13,22 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 9.2.1
       - name: Build
         run: |
-          chmod +x gradlew
-          ./gradlew build --stacktrace
+          for z in *.zip; do [ -f "$z" ] && unzip -oq "$z"; done
+          file=$(find . -name build.gradle | head -n 1)
+          if [ -z "$file" ]; then
+            echo "build.gradle не найден, файлы в репозитории:"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+          cd "$(dirname "$file")"
+          gradle build --stacktrace
       - uses: actions/upload-artifact@v6
         with:
           name: cluster-visuals
-          path: build/libs/*.jar
+          path: '**/build/libs/*.jar'
           if-no-files-found: error
