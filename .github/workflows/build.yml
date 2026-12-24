@@ -3,19 +3,9 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack and find project
-        run: |
-          shopt -s nullglob
-          for z in *.zip; do unzip -oq "$z"; done
-          gradle_file=$(find . -name build.gradle | head -n 1)
-          if [ -z "$gradle_file" ]; then
-            echo "::error::build.gradle not found. Upload cluster-visuals-github.zip to the repository root."
-            find . -type f -not -path './.git/*'
-            exit 1
-          fi
-          echo "PROJECT=$(dirname "$gradle_file")" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -23,9 +13,31 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.2.1
-      - run: gradle build --stacktrace
-        working-directory: ${{ env.PROJECT }}
+      - run: python3 tools/make_mappings.py build-mappings.jar
+      - run: gradle build -x test --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: cluster-visuals
-          path: ${{ env.PROJECT }}/build/libs/*.jar
+          path: build/libs/*.jar
+      - name: Start the real game and use the mod
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick >/dev/null
+          Xvfb :99 -screen 0 1280x720x24 &
+          export DISPLAY=:99
+          sleep 2
+          mkdir -p shots
+          (i=0; while true; do sleep 4; i=$((i+1)); import -window root shots/$(printf %03d $i).png 2>/dev/null; done) &
+          timeout 900 gradle runClientGameTest --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-test
+          path: |
+            shots
+            build/run/**/logs
+            build/run/**/crash-reports
+            build/run/**/hs_err*
+            run/logs
+            run/crash-reports
+          if-no-files-found: ignore

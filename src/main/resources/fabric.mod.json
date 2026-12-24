@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "cluster_visuals",
+  "version": "0.3.1",
+  "name": "Cluster Visuals",
+  "icon": "assets/cluster_visuals/icon.png",
+  "environment": "client",
+  "mixins": [
+    "cluster.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21"
+  }
+}

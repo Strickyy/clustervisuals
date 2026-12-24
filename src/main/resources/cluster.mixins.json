@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "package": "dev.cluster.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "RenderSystemMixin",
+    "GameRendererMixin",
+    "GuiMixin",
+    "LevelTimeMixin",
+    "HudItemsMixin",
+    "ArmorHitMixin",
+    "WorldLayerMixin",
+    "HandMixin",
+    "ScrollMixin",
+    "CameraMixin",
+    "LookMixin",
+    "ProjectionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

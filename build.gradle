@@ -1,0 +1,32 @@
+plugins {
+    id 'fabric-loom' version '1.14-SNAPSHOT'
+}
+
+version = '0.3.1'
+base { archivesName = 'cluster-visuals' }
+
+fabricApi {
+    // Test mod that starts the real game; it is not part of the released jar.
+    configureTests {
+        createSourceSet = true
+        modId = 'cluster_visuals_test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:1.21.11"
+    mappings files('build-mappings.jar') // python3 tools/make_mappings.py build-mappings.jar
+    modImplementation "net.fabricmc:fabric-loader:0.18.4"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:0.141.3+1.21.11" // only for the test
+    include(implementation("org.lwjgl:lwjgl-nanovg:3.3.3"))
+    include(runtimeOnly("org.lwjgl:lwjgl-nanovg:3.3.3:natives-windows"))
+    include(runtimeOnly("org.lwjgl:lwjgl-nanovg:3.3.3:natives-linux"))
+    include(runtimeOnly("org.lwjgl:lwjgl-nanovg:3.3.3:natives-macos"))
+    include(runtimeOnly("org.lwjgl:lwjgl-nanovg:3.3.3:natives-macos-arm64"))
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
