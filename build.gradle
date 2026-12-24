@@ -30,3 +30,10 @@ dependencies {
 
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// GitHub's runners have no GPU: do not lock the server to the (slow) client frames.
+loom.runs.configureEach {
+    if (name == 'clientGameTest') {
+        vmArg '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+    }
+}

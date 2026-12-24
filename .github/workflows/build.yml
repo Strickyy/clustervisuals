@@ -25,9 +25,10 @@ jobs:
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick >/dev/null
           Xvfb :99 -screen 0 1280x720x24 &
           export DISPLAY=:99
+          export LP_NUM_THREADS=2   # leave CPU for the world generator
           sleep 2
           mkdir -p shots
-          (i=0; while true; do sleep 4; i=$((i+1)); import -window root shots/$(printf %03d $i).png 2>/dev/null; done) &
+          (i=0; while true; do sleep 10; i=$((i+1)); import -window root shots/$(printf %03d $i).png 2>/dev/null; done) &
           timeout 900 gradle runClientGameTest --stacktrace
       - uses: actions/upload-artifact@v4
         if: always()

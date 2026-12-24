@@ -18,6 +18,10 @@ public class SmokeTest implements FabricClientGameTest {
 
     @Override
     public void runTest(final ClientGameTestContext context) {
+        context.runOnClient(mc -> {
+            mc.field_1690.method_42503().method_41748(2);
+            mc.field_1690.method_42524().method_41748(30);
+        });
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getClientWorld().waitForChunksRender();
             step(context, "world, modules off", 40);
